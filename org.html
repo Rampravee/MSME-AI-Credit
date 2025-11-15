@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI-Powered Credit Access for MSMEs</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <!-- Chart.js & jsPDF Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* ---------- GLOBAL ---------- */
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f9fafb;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    h1, h2, h3, h4 {
+      color: #0f172a;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 18px;
+      color: #4f46e5;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #475569;
+      font-weight: 500;
+      transition: color .18s;
+    }
+
+    .nav-links a:hover {
+      color: #4f46e5;
+    }
+
+    .lang-select {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .login-btn {
+      background: #4f46e5;
+      color: #fff;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .login-btn:hover {
+      background: #4338ca;
+    }
+
+    .logout-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      margin-left: 10px;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      margin-top: 25px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .hero p {
+      color: #64748b;
+      max-width: 900px;
+      margin-top: 8px;
+    }
+
+    /* ---------- FORM SECTION ---------- */
+    .demo {
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      margin-top: 36px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .demo label {
+      display: block;
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 8px;
+      margin-top: 12px;
+    }
+
+    .demo input, 
+    .demo select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e6eef7;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+
+    .demo button {
+      display: block;
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .14s;
+    }
+
+    .demo button:hover {
+      transform: translateY(-3px);
+      background: #4338ca;
+    }
+
+    /* ---------- PROGRESS ---------- */
+    #progressWrapper {
+      display: none;
+      margin-top: 18px;
+    }
+
+    #progressBarOuter {
+      background: #eef2f7;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 12px;
+    }
+
+    #progressBarInner {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      transition: width .3s;
+    }
+
+    #progressText {
+      text-align: center;
+      color: #475569;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    /* ---------- RESULTS ---------- */
+    .results {
+      display: none;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 22px;
+      border: 1px solid #e6eef7;
+    }
+
+    .loanResultsWrap {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .loan-offers {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .offer {
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #e6eef7;
+      transition: transform .14s;
+    }
+
+    .offer.best {
+      border: 2px solid #10b981;
+      background: #ecfdf5;
+      transform: scale(1.02);
+    }
+
+    .chartWrap {
+      width: 320px;
+      flex: 0 0 320px;
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e6eef7;
+      text-align: center;
+    }
+
+    .download-btn {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #10b981;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .download-btn:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+
+    .recs {
+      margin-top: 16px;
+    }
+
+    .recs ul {
+      padding-left: 18px;
+    }
+
+    footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      margin: 40px 0;
+    }
+
+    @media (max-width: 880px) {
+      .chartWrap {
+        width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .loanResultsWrap {
+        flex-direction: column;
+      }
+    }
+
+    /* ---------- MODAL ---------- */
+    #authModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .authBox {
+      background: #fff;
+      padding: 26px;
+      border-radius: 12px;
+      width: 360px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .authBox h2 {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .authBox input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #e6eef7;
+      border-radius: 8px;
+    }
+
+    .authBox button {
+      width: 100%;
+      padding: 10px;
+      background: #4f46e5;
+      color: #fff;
+      border-radius: 8px;
+      border: none;
+    }
+
+    .authBox a {
+      color: #4f46e5;
+      cursor: pointer;
+    }
+
+    .close {
+      position: absolute;
+      right: 12px;
+      top: 8px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #555;
+    }
+    /* ---------- RESPONSIVE DESIGN (Add this at the end of your CSS) ---------- */
+
+/* Adjust container & padding on smaller screens */
+@media (max-width: 1100px) {
+  .container {
+    padding: 16px;
+  }
+}
+
+/* Stack form fields and results vertically on tablets/mobiles */
+@media (max-width: 940px) {
+  .demo .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .loanResultsWrap {
+    flex-direction: column;
+  }
+
+  .chartWrap {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .loan-offers {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Navbar collapses into hamburger on smaller screens */
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .hamburger span {
+    width: 22px;
+    height: 2px;
+    background-color: #1e293b;
+    margin: 3px 0;
+    transition: all 0.3s ease;
+  }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 56px 0 0 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 200;
+  }
+
+  .mobile-menu .panel {
+    background: #fff;
+    width: 260px;
+    height: 100%;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .mobile-menu .panel a {
+    display: block;
+    padding: 10px 6px;
+    border-radius: 8px;
+    color: #0f172a;
+  }
+
+  .mobile-menu .panel a:hover {
+    background: #f1f5f9;
+  }
+}
+
+/* Compact spacing for very small screens */
+@media (max-width: 420px) {
+  body {
+    font-size: 14px;
+  }
+
+  .hero, .demo, .results {
+    padding: 16px;
+  }
+
+  .scoreBox {
+    min-width: unset;
+    flex: 1 1 100%;
+  }
+
+  .offer {
+    padding: 12px;
+  }
+
+  .chartWrap {
+    padding: 10px;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="container nav">
+      <div class="logo">MSME AI Credit</div>
+      <nav class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">How it Works</a>
+        <a href="#">For Lenders</a>
+        <a href="#">Resources</a>
+      </nav>
+      <div>
+        <button class="login-btn" onclick="openModal()">Login / Sign Up</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <select class="lang-select">
+          <option>English</option>
+          <option>தமிழ்</option>
+          <option>हिन्दी</option>
+          <option>বাংলা</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOGIN MODAL -->
+  <div id="authModal">
+    <div class="authBox">
+      <span class="close" onclick="closeModal()">&times;</span>
+
+      <div id="loginForm">
+        <h2>Login</h2>
+        <input id="loginEmail" placeholder="Email" />
+        <input id="loginPassword" type="password" placeholder="Password" />
+        <button onclick="doLogin()">Login</button>
+        <div style="text-align:center;margin-top:10px;">
+          <a onclick="toggleAuth('signup')">Don't have an account? Sign Up</a>
+        </div>
+      </div>
+
+      <div id="signupForm" style="display:none;">
+        <h2>Sign Up</h2>
+        <input id="signupName" placeholder="Full Name" />
+        <input id="signupEmail" placeholder="Email" />
+        <input id="signupPassword" type="password" placeholder="Password" />
+        <button onclick="doSignup()">Sign Up</button>
+        <div style="text-align:center;margin-top:10px;">
+          <a onclick="toggleAuth('login')">Already have an account? Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <section class="hero">
+      <h1>AI-powered Credit Access for MSMEs</h1>
+      <p>
+        Get fair and fast business loans with AI-based credit scoring and OCEN integration — built for small businesses across India.
+      </p>
+    </section>
+
+    <section class="demo">
+      <h2>Try the Demo — Get Loan Suggestions</h2>
+      <form id="loanForm" onsubmit="event.preventDefault(); startAnalysis();">
+        <label>Business Owner Name</label>
+        <input id="ownerName" placeholder="e.g. Ravi Kumar" required />
+
+        <label>Monthly Revenue (₹)</label>
+        <input id="monthlyRevenue" type="number" placeholder="150000" required />
+
+        <label>Monthly Expenses (₹)</label>
+        <input id="monthlyExpenses" type="number" placeholder="100000" required />
+
+        <label>UPI Transactions per Month</label>
+        <input id="upiTxns" type="number" placeholder="120" />
+
+        <label>Average Bank Balance (₹)</label>
+        <input id="bankBalance" type="number" placeholder="25000" />
+
+        <label>Outstanding Invoices (count)</label>
+        <input id="invoicesPending" type="number" placeholder="3" />
+
+        <label>Business Age (months)</label>
+        <input id="businessAge" type="number" placeholder="18" />
+
+        <label>Credit History</label>
+        <select id="creditHistory">
+          <option value="good">Good</option>
+          <option value="average">Average</option>
+          <option value="poor">Poor</option>
+          <option value="none">No History</option>
+        </select>
+
+        <button type="submit">Analyze My Business</button>
+      </form>
+
+      <!-- Progress Bar -->
+      <div id="progressWrapper">
+        <div id="progressBarOuter">
+          <div id="progressBarInner"></div>
+        </div>
+        <div id="progressText"></div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="results" class="results">
+        <h3>AI Assessment Result</h3>
+        <p>
+          <b>Business Score:</b>
+          <span id="scoreValue"></span> (<span id="scoreLabel"></span>)
+        </p>
+
+        <div class="loanResultsWrap">
+          <div class="loan-offers" id="offers"></div>
+
+          <div class="chartWrap">
+            <canvas id="rateChart" width="300" height="300"></canvas>
+            <div id="bestOfferText" style="margin-top:8px;font-weight:600;color:#065f46;"></div>
+            <button class="download-btn" onclick="downloadPDF()">📄 Download Results (PDF)</button>
+          </div>
+        </div>
+
+        <div class="recs">
+          <h4>Recommendations</h4>
+          <ul id="recommendations"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2025 MSME AI Credit — Empowering India's Entrepreneurs</footer>
+
+  <!-- JAVASCRIPT SECTION -->
+  <script>
+    /* ---------- LOGIN / SIGNUP LOGIC ---------- */
+    function openModal() {
+      document.getElementById('authModal').style.display = 'flex';
+      toggleAuth('login');
+    }
+
+    function closeModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+
+    function toggleAuth(mode) {
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
+    }
+
+    function doSignup() {
+      const n = document.getElementById('signupName').value.trim();
+      const e = document.getElementById('signupEmail').value.trim();
+      const p = document.getElementById('signupPassword').value;
+
+      if (!n || !e || !p) {
+        alert('Fill all fields');
+        return;
+      }
+
+      localStorage.setItem('user', JSON.stringify({ n, e, p }));
+      alert('Signup successful. Please login.');
+      toggleAuth('login');
+    }
+
+    function doLogin() {
+      const e = document.getElementById('loginEmail').value.trim();
+      const p = document.getElementById('loginPassword').value;
+      const u = JSON.parse(localStorage.getItem('user') || 'null');
+
+      if (u && u.e === e && u.p === p) {
+        localStorage.setItem('loggedIn', 'true');
+        localStorage.setItem('userName', u.n);
+        closeModal();
+        updateLoginState();
+      } else {
+        alert('Invalid credentials.');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('userName');
+      updateLoginState();
+      alert('Logged out.');
+    }
+
+    function updateLoginState() {
+      const loggedIn = localStorage.getItem('loggedIn') === 'true';
+      const name = localStorage.getItem('userName');
+      const loginBtn = document.querySelector('.login-btn');
+      const logoutBtn = document.querySelector('.logout-btn');
+
+      if (loggedIn && name) {
+        loginBtn.textContent = `Welcome, ${name}`;
+        loginBtn.disabled = true;
+        loginBtn.style.background = '#10b981';
+        logoutBtn.style.display = 'inline-block';
+      } else {
+        loginBtn.textContent = 'Login / Sign Up';
+        loginBtn.disabled = false;
+        loginBtn.style.background = '#4f46e5';
+        logoutBtn.style.display = 'none';
+      }
+    }
+
+    window.onload = updateLoginState;
+
+    /* ---------- ANALYSIS ---------- */
+    let rateChart = null;
+
+    function startAnalysis() {
+      document.getElementById('results').style.display = 'none';
+      const bar = document.getElementById('progressBarInner');
+      const text = document.getElementById('progressText');
+      document.getElementById('progressWrapper').style.display = 'block';
+      bar.style.width = '0%';
+
+      const steps = [
+        "Collecting data...",
+        "Analyzing revenue...",
+        "Calculating cash flow...",
+        "Assessing credit...",
+        "Preparing offers..."
+      ];
+
+      let i = 0;
+      const interval = setInterval(() => {
+        i++;
+        bar.style.width = (i * 20) + "%";
+        text.textContent = steps[i - 1] || steps[steps.length - 1];
+        if (i >= 5) {
+          clearInterval(interval);
+          setTimeout(() => {
+            document.getElementById('progressWrapper').style.display = 'none';
+            generateResult();
+          }, 400);
+        }
+      }, 600);
+    }
+
+    function generateResult() {
+      const rev = +document.getElementById('monthlyRevenue').value;
+      const exp = +document.getElementById('monthlyExpenses').value;
+      const bal = +document.getElementById('bankBalance').value;
+      const upi = +document.getElementById('upiTxns').value;
+      const inv = +document.getElementById('invoicesPending').value;
+      const age = +document.getElementById('businessAge').value;
+      const credit = document.getElementById('creditHistory').value;
+
+      let score = 500 + (rev - exp) / 1000 + (bal / 1000) + (upi / 10) - (inv * 5) + (age / 2);
+      if (credit === 'good') score += 50;
+      if (credit === 'poor') score -= 40;
+      if (credit === 'none') score -= 20;
+      score = Math.min(850, Math.max(400, Math.round(score)));
+
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scoreLabel').textContent =
+        score > 700 ? 'Excellent' : score > 600 ? 'Good' : score > 500 ? 'Fair' : 'Needs Improvement';
+
+      const offers = [
+        { lender: 'Small Bank', rate: 11.0, tenor: '18 months' },
+        { lender: 'Regional NBFC', rate: 12.5, tenor: '12 months' },
+        { lender: 'Government Mudra Scheme', rate: 9.0, tenor: '24 months' }
+      ];
+
+      const best = Math.min(...offers.map(o => o.rate));
+      const bestOffer = offers.find(o => o.rate === best);
+      const amt = Math.round(rev * 1.5);
+
+      document.getElementById('offers').innerHTML = offers.map(o => `
+        <div class="offer ${o.rate === best ? 'best' : ''}">
+          <b>${o.lender}</b><br>
+          Rate: ${o.rate}%<br>
+          Tenure: ${o.tenor}<br>
+          Amount: ₹${amt.toLocaleString('en-IN')}<br>
+          <button class="applyBtn">Apply</button>
+        </div>
+      `).join('');
+
+      const ctx = document.getElementById('rateChart').getContext('2d');
+      if (rateChart) rateChart.destroy();
+      rateChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: offers.map(o => o.lender),
+          datasets: [{
+            data: offers.map(o => o.rate),
+            backgroundColor: ['#60a5fa', '#a78bfa', '#10b981'],
+            borderColor: '#fff',
+            borderWidth: 2
+          }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+      });
+
+      document.getElementById('bestOfferText').textContent =
+        `Best Offer: ${bestOffer.lender} (${bestOffer.rate}%)`;
+
+      const recs = [];
+      if (rev < exp * 1.1) recs.push('Increase sales or reduce costs to improve margins.');
+      if (bal < rev * 0.1) recs.push('Maintain higher average bank balance for liquidity.');
+      if (upi < 50) recs.push('Increase digital transactions for better visibility.');
+      if (inv > 5) recs.push('Clear pending invoices to improve cash flow.');
+      if (age < 12) recs.push('Maintain consistent operations beyond 12 months.');
+      if (credit === 'poor') recs.push('Repay loans on time to rebuild credit.');
+      if (score > 700) recs.push('Excellent profile! Negotiate better rates.');
+
+      document.getElementById('recommendations').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+      document.getElementById('results').style.display = 'block';
+    }
+
+    /* ---------- PDF DOWNLOAD ---------- */
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const score = document.getElementById('scoreValue').textContent;
+      const level = document.getElementById('scoreLabel').textContent;
+      const offers = [...document.querySelectorAll('.offer')].map(o => o.innerText).join('\n\n');
+      const recs = [...document.querySelectorAll('#recommendations li')].map(li => '- ' + li.innerText).join('\n');
+
+      doc.setFontSize(18);
+      doc.text("MSME AI Credit Report", 20, 20);
+      doc.setFontSize(12);
+      doc.text(`Business Score: ${score} (${level})`, 20, 35);
+      doc.text("Loan Offers:", 20, 50);
+      doc.setFont("courier", "normal");
+      doc.text(offers, 20, 60);
+      doc.setFont("helvetica", "bold");
+      doc.text("Recommendations:", 20, 140);
+      doc.setFont("helvetica", "normal");
+      doc.text(recs || "No recommendations.", 20, 150, { maxWidth: 170 });
+      doc.save("MSME_AI_Credit_Report.pdf");
+    }
+  </script>
+</body>
+</html>
